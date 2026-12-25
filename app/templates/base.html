@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sentry</title><link rel="stylesheet" href="/static/style.css"></head>
+<body>
+<header><div class="brand">Sentry</div>
+<nav><a href="/">Dashboard</a><a href="/findings">Findings</a><a href="/hosts">Hosts</a><a href="/pentest">Pen test</a><a href="/settings">Settings</a><a href="/report.pdf">PDF report</a></nav><div class="who">{{ user }} · <a href="/logout">Sign out</a></div></header>
+<main>
+{% if blocked %}<div class="banner bad">Scans are paused: {{ blocked }}</div>{% endif %}
+{% if busy %}<div class="banner info">A scan is running now.</div>{% endif %}
+{% block body %}{% endblock %}
+</main></body></html>

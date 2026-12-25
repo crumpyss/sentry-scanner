@@ -1,0 +1,12 @@
+<?xml version="1.0"?>
+<nmaprun scanner="nmap">
+<host><status state="up"/><address addr="192.168.1.50" addrtype="ipv4"/><address addr="AA:BB:CC:DD:EE:FF" addrtype="mac" vendor="Dell"/>
+<hostnames><hostname name="ipam.lan" type="PTR"/></hostnames>
+<ports>
+<port protocol="tcp" portid="22"><state state="open"/><service name="ssh" product="OpenSSH" version="9.2p1" extrainfo="Debian"><cpe>cpe:/a:openbsd:openssh:9.2p1</cpe><cpe>cpe:/o:linux:linux_kernel</cpe></service></port>
+<port protocol="tcp" portid="443"><state state="open"/><service name="http" product="nginx" version="1.22.1" tunnel="ssl"><cpe>cpe:/a:f5:nginx:1.22.1</cpe></service></port>
+<port protocol="tcp" portid="81"><state state="closed"/><service name="http"/></port>
+</ports></host>
+<host><status state="up"/><address addr="192.168.1.250" addrtype="ipv4"/><ports><port protocol="tcp" portid="22"><state state="open"/><service name="ssh"/></port></ports></host>
+<host><status state="down"/><address addr="192.168.1.99" addrtype="ipv4"/></host>
+</nmaprun>

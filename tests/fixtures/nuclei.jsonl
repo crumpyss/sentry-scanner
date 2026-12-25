@@ -1,0 +1,3 @@
+{"template-id":"nginx-version","info":{"name":"Nginx version detect","severity":"info"},"ip":"192.168.1.50","port":"443","matched-at":"https://192.168.1.50:443"}
+{"template-id":"CVE-2023-48795","info":{"name":"OpenSSH Terrapin Attack","severity":"medium","description":"Terrapin prefix truncation.","remediation":"Upgrade OpenSSH to 9.6 or later.","reference":["https://terrapin-attack.com"],"classification":{"cve-id":["cve-2023-48795"],"cvss-score":5.9}},"ip":"192.168.1.50","port":"22","matched-at":"192.168.1.50:22"}
+not json

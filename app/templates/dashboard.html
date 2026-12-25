@@ -1,0 +1,31 @@
+{% extends "base.html" %}{% block body %}
+{% if pending %}<div class="banner info">The monthly exploit test is waiting for your OK. <a href="/pentest">Review it</a>.</div>{% endif %}
+<section class="tiles">
+  <div class="tile critical"><b>{{ data.counts.critical }}</b><span>Critical</span></div>
+  <div class="tile high"><b>{{ data.counts.high }}</b><span>High</span></div>
+  <div class="tile medium"><b>{{ data.counts.medium }}</b><span>Medium</span></div>
+  <div class="tile low"><b>{{ data.counts.low }}</b><span>Low</span></div>
+  <div class="tile kev"><b>{{ data.kev_count }}</b><span>Actively exploited (CISA KEV)</span></div>
+  <div class="tile"><b>{{ data.hosts|length }}</b><span>Hosts seen</span></div>
+</section>
+<section class="row">
+  <div class="card"><h2>Run now</h2>
+    <form method="post" action="/run/discovery"><button>Discovery + CVE lookup</button></form>
+    <form method="post" action="/run/full"><button>Full scan (Greenbone + safe Nuclei)</button></form>
+    <form method="post" action="/run/feeds"><button class="quiet">Refresh CISA KEV list</button></form>
+    <a class="button" href="/report.pdf">Download PDF report</a>
+  </div>
+  <div class="card"><h2>Next scheduled runs</h2>
+    <table>{% for k, v in next_runs.items() %}<tr><td>{{ k }}</td><td>{{ v }}</td></tr>{% else %}<tr><td>Scheduler off</td></tr>{% endfor %}</table>
+    <h2>Never scanned</h2>
+    <ul>{% for e in cfg.exclusions %}<li>{{ e.name }}: {{ e.ip or "IP not set" }}</li>{% endfor %}</ul>
+  </div>
+</section>
+<section class="card"><h2>Top findings</h2>
+{% include "_findings_table.html" with context %}
+</section>
+<section class="card"><h2>Recent scans</h2>
+<table><tr><th>#</th><th>Kind</th><th>Status</th><th>Trigger</th><th>Started (UTC)</th><th>Approved by</th><th>Note</th></tr>
+{% for s in recent %}<tr class="st-{{ s.status }}"><td>{{ s.id }}</td><td>{{ s.kind }}</td><td>{{ s.status }}</td><td>{{ s.trigger }}</td><td>{{ s.started }}</td><td>{{ s.approved_by or "" }}</td><td>{{ s.error or s.approval_note or "" }}</td></tr>{% endfor %}
+</table></section>
+{% endblock %}

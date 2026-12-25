@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% block body %}
+{% if msg %}<div class="banner info">{{ msg }}</div>{% endif %}
+<section class="card"><h2>Schedules</h2><p class="muted">Cron format, {{ cfg.timezone }}. Leave empty to pause.</p>
+{% for name, expr in schedules.items() %}
+<form method="post" action="/settings/schedule" class="inline"><input type="hidden" name="name" value="{{ name }}">
+<label>{{ name }}</label><input name="expr" value="{{ expr }}"><button>Save</button></form>{% endfor %}
+</section>
+<section class="card"><h2>Networks scanned</h2><ul>{% for t in cfg.targets %}<li>{{ t.name }}: {{ t.cidr }}</li>{% endfor %}</ul>
+<p class="muted">Only private networks are allowed. Edit config.yaml to change them.</p></section>
+<section class="card"><h2>Never scan these hosts</h2>
+{% for e in cfg.exclusions %}
+<form method="post" action="/settings/exclusion" class="inline"><input type="hidden" name="name" value="{{ e.name }}">
+<label>{{ e.name }}</label><input name="ip" value="{{ e.ip or '' }}" placeholder="IP address"><button>Save</button></form>{% endfor %}
+</section>{% endblock %}

@@ -1,0 +1,19 @@
+# Sentry app. Greenbone runs as its own stack (see install.sh); this
+# container talks to it through the gvmd socket volume.
+services:
+  sentry:
+    build: .
+    image: sentry:local
+    container_name: sentry
+    network_mode: host            # so Nmap sees the LAN directly
+    cap_add: [NET_RAW, NET_ADMIN] # SYN scans and MAC lookups
+    env_file: .env
+    volumes:
+      - ./data:/opt/sentry/data
+      - gvmd_socket_vol:/run/gvmd
+    restart: unless-stopped
+
+volumes:
+  gvmd_socket_vol:
+    external: true
+    name: greenbone-community-edition_gvmd_socket_vol

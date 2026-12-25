@@ -1,0 +1,62 @@
+# Sentry config. Copy to /opt/sentry/data/config.yaml and edit.
+# Only private (RFC 1918) networks are allowed. Anything else is refused.
+
+timezone: UTC                 # e.g. Europe/London; schedules below use it
+
+targets:
+  - name: Main LAN
+    cidr: 192.168.1.0/24
+  - name: Lab
+    cidr: 10.0.50.0/24
+  # - name: DMZ
+  #   cidr: 172.16.3.0/24     # your firewall may need a rule letting the scanner in
+
+# Hosts the scanner must never touch (honeypots, fragile gear, anything you
+# don't own). Scans refuse to start while any "required" entry has no IP.
+exclusions:
+  - name: Honeypot
+    ip: 192.168.1.250
+    required: true
+  - name: Canary device
+    ip: 192.168.1.251
+    required: true
+
+schedules:                    # cron fields, in the timezone above
+  discovery: "0 1 * * *"      # nightly Nmap discovery + CVE lookup, 1 AM
+  full: "0 2 * * 0"           # weekly Greenbone + safe Nuclei, Sunday 2 AM
+  feeds: "0 6 * * *"          # daily CISA KEV refresh
+  pentest_due: "0 9 1 * *"    # 1st of each month, 9 AM: ASKS for approval of the
+                              # exploit test. It never runs until you approve it.
+
+nmap:
+  top_ports: 1000
+  timing: 3                   # -T3, polite
+  extra_args: []
+
+greenbone:
+  enabled: true
+  socket: /run/gvmd/gvmd.sock
+  username: admin             # password from env GVM_PASSWORD
+  scan_config: "Full and fast" # Greenbone's default; safe checks stay on
+
+nuclei:
+  enabled: true
+  rate_limit: 50
+  # Always excluded, even in an approved pen test:
+  always_exclude_tags: [dos]
+  # Excluded from scheduled/safe runs; allowed only in an approved pen test:
+  safe_exclude_tags: [intrusive, fuzz, brute-force, bruteforce, default-login, rce, sqli]
+
+cve:
+  nvd_api_key_env: NVD_API_KEY  # optional, speeds up lookups
+  cache_hours: 24
+
+wazuh:
+  enabled: false
+  indexer_url: https://wazuh.local:9200
+  username: admin               # password from env WAZUH_PASSWORD
+  verify_tls: false
+
+alerts:
+  pushover: true               # needs env PUSHOVER_TOKEN and PUSHOVER_USER
+  min_severity: high

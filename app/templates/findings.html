@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% block body %}
+<form class="filters" method="get">
+<select name="severity"><option value="">Any severity</option>{% for s in ["critical","high","medium","low"] %}<option {% if s==severity %}selected{% endif %}>{{ s }}</option>{% endfor %}</select>
+<input name="host" placeholder="Host IP" value="{{ host }}">
+<label><input type="checkbox" name="kev" value="1" {% if kev %}checked{% endif %}> Actively exploited only</label>
+<button>Filter</button></form>
+<section class="card"><h2>{{ items|length }} findings</h2>{% include "_findings_table.html" with context %}</section>
+{% endblock %}

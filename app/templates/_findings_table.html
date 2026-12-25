@@ -1,0 +1,11 @@
+{% set rows = items if items is defined else data.findings[:25] %}
+<table class="findings"><tr><th>Severity</th><th>Host</th><th>Port</th><th>Finding</th><th>CVEs</th><th>Fix</th><th>Found by</th></tr>
+{% for f in rows %}
+<tr><td><span class="sev {{ f.severity_label }}">{{ f.severity_label }} {{ "%.1f"|format(f.severity) }}</span>{% if f.kev %}<span class="sev kevtag">KEV</span>{% endif %}</td>
+<td><a href="/findings?host={{ f.ip }}">{{ f.ip }}</a></td><td>{{ f.port }}</td>
+<td><details><summary>{{ f.title }}</summary><p>{{ f.description }}</p>
+{% for r in f.refs %}<div class="ref">{{ r }}</div>{% endfor %}</details></td>
+<td>{% for c in f.cves %}<a href="https://nvd.nist.gov/vuln/detail/{{ c }}" target="_blank" rel="noopener">{{ c }}</a><br>{% endfor %}</td>
+<td class="fix">{{ f.fix }}</td><td>{{ f.sources }}</td></tr>
+{% else %}<tr><td colspan="7">No findings yet. Run a scan.</td></tr>{% endfor %}
+</table>

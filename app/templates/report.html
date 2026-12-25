@@ -1,0 +1,43 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Sentry report</title>
+<style>
+@page { size: Letter; margin: 16mm 14mm; @bottom-right { content: "Page " counter(page) " of " counter(pages); font-size: 8pt; color: #666; } }
+body { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 9pt; color: #1b1f24; }
+h1 { font-size: 18pt; margin: 0; } h2 { font-size: 12pt; border-bottom: 1px solid #ccc; padding-bottom: 3px; margin-top: 18px; }
+.muted { color: #666; } table { width: 100%; border-collapse: collapse; } th, td { text-align: left; vertical-align: top; padding: 4px; border-bottom: 1px solid #e3e3e3; }
+th { background: #f3f4f6; } .tiles td { text-align: center; font-size: 8pt; } .tiles b { display: block; font-size: 16pt; }
+.sev { padding: 1px 5px; border-radius: 3px; color: #fff; font-size: 8pt; text-transform: uppercase; }
+.critical { background: #8b1a1a; } .high { background: #c2410c; } .medium { background: #b7791f; } .low { background: #2563eb; } .info { background: #6b7280; } .kevtag { background: #000; margin-left: 3px; }
+.finding { page-break-inside: avoid; border: 1px solid #ddd; border-radius: 4px; padding: 6px 8px; margin: 6px 0; }
+.fix { background: #f0fdf4; border-left: 3px solid #16a34a; padding: 4px 6px; white-space: pre-wrap; }
+.desc { white-space: pre-wrap; } .ref { font-size: 7.5pt; color: #444; word-break: break-all; }
+</style></head><body>
+<h1>Sentry vulnerability report</h1>
+<div class="muted">Generated {{ generated }}. Internal networks only.</div>
+<table class="tiles"><tr>
+<td><b>{{ counts.critical }}</b>Critical</td><td><b>{{ counts.high }}</b>High</td><td><b>{{ counts.medium }}</b>Medium</td><td><b>{{ counts.low }}</b>Low</td><td><b>{{ kev_count }}</b>Actively exploited</td><td><b>{{ hosts|length }}</b>Hosts</td></tr></table>
+
+<h2>Scans in this report</h2>
+<table><tr><th>Scan</th><th>Finished (UTC)</th><th>Networks</th><th>Excluded</th></tr>
+{% for k, s in scans.items() %}<tr><td>{{ k }}{% if s.approved_by %} (approved by {{ s.approved_by }}){% endif %}</td><td>{{ s.finished }}</td><td>{{ s.targets }}</td><td>{{ s.excluded }}</td></tr>{% endfor %}</table>
+
+<h2>Fix these first</h2>
+<table><tr><th>Severity</th><th>Host</th><th>Finding</th></tr>
+{% for f in findings if f.kev or f.severity_label in ("critical","high") %}{% if loop.index <= 15 %}
+<tr><td><span class="sev {{ f.severity_label }}">{{ f.severity_label }}</span>{% if f.kev %}<span class="sev kevtag">KEV</span>{% endif %}</td><td>{{ f.ip }} {{ f.port }}</td><td>{{ f.title }}</td></tr>{% endif %}
+{% else %}<tr><td colspan="3">Nothing critical or high.</td></tr>{% endfor %}</table>
+
+<h2>All findings with fixes</h2>
+{% for f in findings %}<div class="finding">
+<div><span class="sev {{ f.severity_label }}">{{ f.severity_label }} {{ "%.1f"|format(f.severity) }}</span>{% if f.kev %}<span class="sev kevtag">Actively exploited</span>{% endif %}
+ <b>{{ f.title }}</b> <span class="muted">{{ f.ip }} {{ f.port }} · found by {{ f.sources }}</span></div>
+{% if f.cves %}<div>CVEs: {{ f.cves|join(", ") }}</div>{% endif %}
+<div class="desc">{{ f.description[:900] }}</div>
+<div class="fix"><b>Fix:</b> {{ f.fix }}</div>
+{% for r in f.refs[:3] %}<div class="ref">{{ r }}</div>{% endfor %}
+</div>{% else %}<p>No findings.</p>{% endfor %}
+
+<h2>Hosts and open services</h2>
+<table><tr><th>Host</th><th>Services</th></tr>
+{% for h in hosts %}<tr><td>{{ h.ip }}<br><span class="muted">{{ h.hostname or "" }} {{ h.vendor or "" }}</span></td>
+<td>{% for s in h.services %}{{ s.port }}/{{ s.proto }} {{ s.product or s.name or "" }} {{ s.version or "" }}{% if not loop.last %}; {% endif %}{% endfor %}</td></tr>{% endfor %}</table>
+</body></html>

@@ -1,0 +1,14 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sign in · Sentry</title><link rel="stylesheet" href="/static/style.css"></head>
+<body><div class="card login"><h2>Sentry</h2>
+<div class="motd">// authorized operators only
+// internal networks · scheduled recon · cve intel</div>
+{% if msg %}<div class="banner info">{{ msg }}</div>{% endif %}
+{% if sso %}<a class="button sso" href="/login/sso">Sign in with Authentik</a>{% endif %}
+{% if sso and local %}<div class="or">or</div>{% endif %}
+{% if local %}<form method="post" action="/login">
+<input name="username" placeholder="login:" autocomplete="username">
+<input name="password" type="password" placeholder="password:" autocomplete="current-password">
+<button>Authenticate</button></form>{% endif %}
+{% if not sso and not local %}<p>No sign-in method is set up. Set SENTRY_PASSWORD or the OIDC settings in .env.</p>{% endif %}
+</div></body></html>

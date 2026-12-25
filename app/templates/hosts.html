@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% block body %}
+<section class="card"><h2>Hosts from the latest discovery</h2>
+<table><tr><th>IP</th><th>Name</th><th>MAC / vendor</th><th>Open services</th><th>Critical+High</th></tr>
+{% for h in hosts %}<tr><td><a href="/findings?host={{ h.ip }}">{{ h.ip }}</a></td><td>{{ h.hostname or "" }}</td><td>{{ h.mac or "" }} {{ h.vendor or "" }}</td>
+<td>{% for s in h.services %}{{ s.port }}/{{ s.proto }} {{ s.product or s.name or "" }} {{ s.version or "" }}<br>{% endfor %}</td>
+<td>{{ h.serious }}</td></tr>{% else %}<tr><td colspan="5">No discovery scan yet.</td></tr>{% endfor %}
+</table></section>{% endblock %}
